@@ -1,0 +1,14 @@
+# Large bioinformatics data store (tracked via symlinks only)
+.data_store/
+.data_store
+
+# OS / editor / runtime caches
+.DS_Store
+__pycache__/
+*.pyc
+.Rhistory
+.RData
+.Rproj.user/
+.ipynb_checkpoints/
+*.tmp
+*.swp
