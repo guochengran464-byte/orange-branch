@@ -1,0 +1,17 @@
+stage: 02_batch_integration
+run_id: cca
+env: seurat-r43
+seed: 42
+
+input:
+  ref: canonical/01_qc_preprocess.h5ad
+  resolved_run: 01_qc_preprocess/v2
+  slots: ["layers/counts", "obs/batch"]
+
+params:
+  batch_key: batch
+  method: CCAIntegration
+  dims: 30
+  k_anchor: 5
+
+output_store: .data_store/02_batch_integration/cca/integrated.rds

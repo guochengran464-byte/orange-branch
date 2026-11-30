@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# orange-branch pre-commit hook (v0.1)
+# - Blocks non-symlink large files (> ORANGE_MAX_FILE_MB, default 20 MB)
+# - Blocks non-symlink bioinformatics binary data files (.h5ad, .rds, .bam, etc.)
+# - Allows symlinks pointing to read-only .data_store, shared storage, or stages/*/outputs/
+# - Checks dangling symlinks under canonical/ and figures/ (warn by default; ORANGE_STRICT_LINKS=1 to block)
+
+set -euo pipefail
+
+MAX_MB="${ORANGE_MAX_FILE_MB:-20}"
+MAX_BYTES=$((MAX_MB * 1024 * 1024))
+STRICT_LINKS="${ORANGE_STRICT_LINKS:-0}"
+
+errors=0
+
+is_blocked_ext() {
+  local lower
+  lower="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')"
+  case "$lower" in
+    *.h5ad|*.rds|*.rda|*.rdata|*.h5|*.hdf5|*.loom|*.bam|*.cram|*.bai|*.fastq|*.fq|*.fastq.gz|*.fq.gz|*.bcf|*.vcf.gz|*.tar.gz|*.tgz|*.zip)
+      return 0
+      ;;
+    *)
+      return 1
+      ;;
+  esac
+}
+
+while IFS= read -r -d '' file; do
+  [ -e "$file" ] || [ -L "$file" ] || continue
+
+  # Symlinks are allowed (core design of orange-branch)
+  if [ -L "$file" ]; then
+    case "$file" in
+      canonical/*|figures/*)
+        if [ ! -e "$file" ]; then
+          if [ "$STRICT_LINKS" = "1" ]; then
+            echo "[orange-branch] ERROR: dangling symlink: $file -> $(readlink "$file")" >&2
+            errors=$((errors + 1))
+          else
+            echo "[orange-branch] WARN: dangling symlink: $file -> $(readlink "$file") (set ORANGE_STRICT_LINKS=1 to block)" >&2
+          fi
+        fi
+        ;;
+    esac
+    continue
+  fi
+
+  # Block bioinformatics binary formats if committed as real files
+  if is_blocked_ext "$file"; then
+    echo "[orange-branch] ERROR: refusing to commit binary bio file directly: $file" >&2
+    echo "  -> Move it into .data_store/<stage>/<run_id>/ (chmod a-w) and commit a symlink instead." >&2
+    errors=$((errors + 1))
+    continue
+  fi
+
+  # Block oversized non-symlink files
+  size_bytes="$(wc -c < "$file" | tr -d '[:space:]')"
+  if [ "$size_bytes" -gt "$MAX_BYTES" ]; then
+    size_mb=$(( (size_bytes + 1048575) / 1048576 ))
+    echo "[orange-branch] ERROR: file exceeds ${MAX_MB}MB limit (${size_mb}MB): $file" >&2
+    echo "  -> Move large artifacts to .data_store/ and track via symlink (or override ORANGE_MAX_FILE_MB)." >&2
+    errors=$((errors + 1))
+  fi
+done < <(git diff --cached --name-only -z --diff-filter=ACMR)
+
+if [ "$errors" -gt 0 ]; then
+  echo "[orange-branch] Commit blocked ($errors issue(s))." >&2
+  exit 1
+fi

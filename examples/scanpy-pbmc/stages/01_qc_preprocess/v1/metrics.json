@@ -1,0 +1,22 @@
+{
+  "stage": "01_qc_preprocess",
+  "run_id": "v1",
+  "updated_at": "2026-11-28T14:20:00+08:00",
+  "job": {
+    "backend": "local",
+    "job_id": null,
+    "log": "outputs/run.log"
+  },
+  "status": {
+    "compute": "succeeded",
+    "qc": "fail",
+    "decision": "rejected"
+  },
+  "metrics": {
+    "cells_before": 10510,
+    "cells_after": 9842,
+    "median_genes_per_cell": 1410,
+    "doublet_rate": 0.032
+  },
+  "notes": "Retained an apoptotic high-mt (15-20%) cluster; superseded by v2."
+}

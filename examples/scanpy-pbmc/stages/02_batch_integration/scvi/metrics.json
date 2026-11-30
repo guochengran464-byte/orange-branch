@@ -1,0 +1,23 @@
+{
+  "stage": "02_batch_integration",
+  "run_id": "scvi",
+  "updated_at": "2026-11-29T12:15:00+08:00",
+  "job": {
+    "backend": "slurm",
+    "job_id": "481925",
+    "log": "outputs/slurm-481925.out"
+  },
+  "status": {
+    "compute": "succeeded",
+    "qc": "pass",
+    "decision": "rejected"
+  },
+  "metrics": {
+    "iLISI": 2.28,
+    "cLISI": 1.07,
+    "batch_asw": 0.84,
+    "bio_asw": 0.67,
+    "runtime_sec": 245
+  },
+  "notes": "Acceptable overall, slightly over-smoothed rare pDC/cDC on ~9k cells; revisit on larger cohorts."
+}

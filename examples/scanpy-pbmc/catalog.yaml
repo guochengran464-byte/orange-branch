@@ -1,0 +1,36 @@
+schema_version: 1
+project: scanpy-pbmc
+modality: scRNA-seq
+data_store: .data_store
+
+canonical:
+  01_qc_preprocess:
+    symlink: canonical/01_qc_preprocess.h5ad
+    resolved_run: 01_qc_preprocess/v2
+    target: .data_store/01_qc_preprocess/v2/adata.h5ad
+    status: active
+    summary: "3-batch PBMC QC (pct_mt < 15, min_genes >= 300) + Scrublet + log1p + 3000 HVG + 50 PCs"
+    slots:
+      X: "log1p-normalized expression"
+      layers/counts: "raw integer UMI counts (for scVI / Seurat)"
+      obsm/X_pca: "50 PCs computed on batch-aware 3000 HVGs"
+      obs/batch: "batch identifier (donor_1, donor_2, donor_3)"
+    figures:
+      - figures/canonical/01_qc_preprocess__qc_violin.svg
+    parents: []
+
+  02_batch_integration:
+    symlink: canonical/02_batch_integration.h5ad
+    resolved_run: 02_batch_integration/harmony
+    target: .data_store/02_batch_integration/harmony/adata.h5ad
+    status: active
+    summary: "Harmony batch integration on 30 PCs (theta=2.0), selected over CCA and scVI"
+    slots:
+      X: "log1p-normalized expression (inherited)"
+      layers/counts: "raw integer UMI counts (inherited)"
+      obsm/X_pca_harmony: "30-dim Harmony-corrected embedding (use for neighbors/UMAP/Leiden)"
+      obsm/X_umap: "2D UMAP built from X_pca_harmony (visualization only)"
+    figures:
+      - figures/canonical/02_batch_integration__umap_batch.svg
+    parents:
+      - 01_qc_preprocess/v2

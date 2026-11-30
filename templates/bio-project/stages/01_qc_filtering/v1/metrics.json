@@ -1,0 +1,17 @@
+{
+  "stage": "01_qc_filtering",
+  "run_id": "v1",
+  "updated_at": null,
+  "job": {
+    "backend": "local",
+    "job_id": null,
+    "log": "outputs/run.log"
+  },
+  "status": {
+    "compute": "not_started",
+    "qc": "not_started",
+    "decision": "pending"
+  },
+  "metrics": {},
+  "notes": "Template placeholder; replace with real execution results."
+}

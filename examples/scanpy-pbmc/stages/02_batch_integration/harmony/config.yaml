@@ -1,0 +1,17 @@
+stage: 02_batch_integration
+run_id: harmony
+env: sc-py311
+seed: 42
+
+input:
+  ref: canonical/01_qc_preprocess.h5ad
+  resolved_run: 01_qc_preprocess/v2
+  slots: ["obsm/X_pca", "obs/batch"]
+
+params:
+  batch_key: batch
+  n_pcs: 30
+  theta: 2.0
+  max_iter_harmony: 20
+
+output_store: .data_store/02_batch_integration/harmony/adata.h5ad

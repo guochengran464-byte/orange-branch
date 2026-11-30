@@ -1,0 +1,19 @@
+stage: 01_qc_preprocess
+run_id: v1
+env: sc-py311
+seed: 42
+
+input:
+  ref: raw/pbmc_3batches_raw.h5ad
+  resolved_run: raw/v1
+  slots: ["X (raw counts)"]
+
+params:
+  min_genes: 200
+  min_cells: 3
+  max_pct_mt: 20.0
+  doublet_method: scrublet
+  n_top_genes: 3000
+  n_pcs: 50
+
+output_store: .data_store/01_qc_preprocess/v1/adata.h5ad

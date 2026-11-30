@@ -1,0 +1,23 @@
+{
+  "stage": "02_batch_integration",
+  "run_id": "cca",
+  "updated_at": "2026-11-29T11:45:00+08:00",
+  "job": {
+    "backend": "slurm",
+    "job_id": "481920",
+    "log": "outputs/slurm-481920.out"
+  },
+  "status": {
+    "compute": "succeeded",
+    "qc": "fail",
+    "decision": "rejected"
+  },
+  "metrics": {
+    "iLISI": 2.58,
+    "cLISI": 1.19,
+    "batch_asw": 0.89,
+    "bio_asw": 0.58,
+    "runtime_sec": 312
+  },
+  "notes": "Over-corrected CD14+ and FCGR3A+ monocyte subclusters; archived as rejected."
+}

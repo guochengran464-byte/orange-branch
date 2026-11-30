@@ -1,0 +1,22 @@
+{
+  "stage": "01_qc_preprocess",
+  "run_id": "v2",
+  "updated_at": "2026-11-28T16:05:00+08:00",
+  "job": {
+    "backend": "local",
+    "job_id": null,
+    "log": "outputs/run.log"
+  },
+  "status": {
+    "compute": "succeeded",
+    "qc": "pass",
+    "decision": "active"
+  },
+  "metrics": {
+    "cells_before": 10510,
+    "cells_after": 9120,
+    "median_genes_per_cell": 1525,
+    "doublet_rate": 0.032
+  },
+  "notes": "Promoted to canonical/01_qc_preprocess.h5ad; clean QC and preserved layers/counts + obsm/X_pca."
+}

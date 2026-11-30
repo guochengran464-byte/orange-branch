@@ -1,0 +1,13 @@
+stage: 01_qc_filtering
+run_id: v1
+env: bio-env
+seed: 42
+
+input:
+  ref: null               # e.g. canonical/01_qc_preprocess.h5ad or raw/reads.fastq.gz
+  resolved_run: null      # e.g. 01_qc_preprocess/v2 (lock exact upstream run!)
+  slots: []               # e.g. ["layers/counts", "obsm/X_pca"] or ["BAM (GRCh38)"]
+
+params: {}
+
+output_store: .data_store/01_qc_filtering/v1/output.h5ad

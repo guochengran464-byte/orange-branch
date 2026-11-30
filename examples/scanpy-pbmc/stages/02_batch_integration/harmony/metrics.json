@@ -1,0 +1,23 @@
+{
+  "stage": "02_batch_integration",
+  "run_id": "harmony",
+  "updated_at": "2026-11-29T11:10:00+08:00",
+  "job": {
+    "backend": "local",
+    "job_id": null,
+    "log": "outputs/run.log"
+  },
+  "status": {
+    "compute": "succeeded",
+    "qc": "pass",
+    "decision": "active"
+  },
+  "metrics": {
+    "iLISI": 2.41,
+    "cLISI": 1.03,
+    "batch_asw": 0.87,
+    "bio_asw": 0.72,
+    "runtime_sec": 18
+  },
+  "notes": "Selected as canonical integrated embedding (obsm/X_pca_harmony)."
+}

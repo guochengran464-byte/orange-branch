@@ -1,0 +1,8 @@
+schema_version: 1
+project: {{PROJECT_NAME}}
+modality: null           # e.g. scRNA-seq | scATAC-seq | long-read | spatial
+data_store: {{DATA_STORE}}
+
+# Only promoted (active) stage outputs belong under `canonical`.
+# Each stage entry can also list its promoted symlinks under `figures/canonical/`.
+canonical: {}

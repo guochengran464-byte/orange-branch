@@ -1,0 +1,4 @@
+interface:
+  display_name: "Orange Branch 生信分支工作区"
+  short_description: "Git 分支隔离、软链主线与集中看图的多组学生信 Agent 协作规范"
+  default_prompt: "使用 $orange-branch 初始化或接手当前生信项目：先按 3 文件冷启动确认进度与主线资产，再按统一 Stage 规范开展实验与晋级。"
