@@ -1,0 +1,4 @@
+# Large data objects live in .data_store/ and stay out of Git
+.data_store/
+.DS_Store
+__pycache__/
