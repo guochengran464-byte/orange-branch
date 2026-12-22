@@ -1,15 +1,25 @@
 #!/usr/bin/env bash
-# orange-branch pre-commit hook (v0.1)
+# orange-branch pre-commit hook (v2.0)
 # - Blocks non-symlink large files (> ORANGE_MAX_FILE_MB, default 20 MB)
 # - Blocks non-symlink bioinformatics binary data files (.h5ad, .rds, .bam, etc.)
 # - Allows symlinks pointing to read-only .data_store, shared storage, or stages/*/outputs/
 # - Checks dangling symlinks under canonical/ and figures/ (warn by default; ORANGE_STRICT_LINKS=1 to block)
+# - Enforces v2 O(1) cold-start budgets on AGENTS.md, STATE.md, and warns on catalog.yaml
+#   (ORANGE_BUDGET_MODE=block|warn|off, default: block)
 
 set -euo pipefail
 
 MAX_MB="${ORANGE_MAX_FILE_MB:-20}"
 MAX_BYTES=$((MAX_MB * 1024 * 1024))
 STRICT_LINKS="${ORANGE_STRICT_LINKS:-0}"
+
+BUDGET_MODE="${ORANGE_BUDGET_MODE:-block}"
+MAX_AGENTS_LINES="${ORANGE_MAX_AGENTS_LINES:-80}"
+MAX_AGENTS_KB="${ORANGE_MAX_AGENTS_KB:-6}"
+MAX_STATE_LINES="${ORANGE_MAX_STATE_LINES:-120}"
+MAX_STATE_KB="${ORANGE_MAX_STATE_KB:-8}"
+WARN_CATALOG_LINES="${ORANGE_WARN_CATALOG_LINES:-200}"
+WARN_CATALOG_KB="${ORANGE_WARN_CATALOG_KB:-12}"
 
 errors=0
 
@@ -26,9 +36,38 @@ is_blocked_ext() {
   esac
 }
 
+check_budget_file() {
+  local file="$1"
+  local max_lines="$2"
+  local max_kb="$3"
+  local severity="$4" # block or warn
+  local hint="$5"
+
+  [ "$BUDGET_MODE" = "off" ] && return 0
+
+  local lines bytes max_bytes kb
+  lines="$(git show ":$file" 2>/dev/null | wc -l | tr -d '[:space:]')"
+  bytes="$(git show ":$file" 2>/dev/null | wc -c | tr -d '[:space:]')"
+  max_bytes=$((max_kb * 1024))
+  kb=$(( (bytes + 1023) / 1024 ))
+
+  if [ "$lines" -gt "$max_lines" ] || [ "$bytes" -gt "$max_bytes" ]; then
+    if [ "$severity" = "block" ] && [ "$BUDGET_MODE" = "block" ]; then
+      echo "[orange-branch] ERROR: cold-start budget exceeded for $file (${lines} lines / ${kb} KB; limit: ${max_lines} lines / ${max_kb} KB)." >&2
+      echo "  -> $hint" >&2
+      echo "  -> (Temporary override: ORANGE_BUDGET_MODE=warn git commit ...)" >&2
+      errors=$((errors + 1))
+    else
+      echo "[orange-branch] WARN: cold-start budget exceeded for $file (${lines} lines / ${kb} KB; recommended <= ${max_lines} lines / ${max_kb} KB)." >&2
+      echo "  -> $hint" >&2
+    fi
+  fi
+}
+
 while IFS= read -r -d '' file; do
   [ -e "$file" ] || [ -L "$file" ] || continue
 
+  # Symlinks are allowed (core design of orange-branch)
   if [ -L "$file" ]; then
     case "$file" in
       canonical/*|figures/*)
@@ -45,6 +84,23 @@ while IFS= read -r -d '' file; do
     continue
   fi
 
+  # v2 O(1) Cold-Start Budget Guard
+  case "$file" in
+    AGENTS.md)
+      check_budget_file "$file" "$MAX_AGENTS_LINES" "$MAX_AGENTS_KB" "block" \
+        "Keep AGENTS.md strictly static rules; move dynamic stage status/tables to STATE.md or stages/<stage>/DECISION.md."
+      ;;
+    STATE.md)
+      check_budget_file "$file" "$MAX_STATE_LINES" "$MAX_STATE_KB" "block" \
+        "STATE.md must stay an overwrite-in-place hot snapshot; roll closed stages & finished jobs into docs/HISTORY.md."
+      ;;
+    catalog.yaml)
+      check_budget_file "$file" "$WARN_CATALOG_LINES" "$WARN_CATALOG_KB" "warn" \
+        "Drop redundant figures lists (figures/canonical/ is source of truth) and archive superseded entries to docs/catalog_archive.yaml."
+      ;;
+  esac
+
+  # Block bioinformatics binary formats if committed as real files
   if is_blocked_ext "$file"; then
     echo "[orange-branch] ERROR: refusing to commit binary bio file directly: $file" >&2
     echo "  -> Move it into .data_store/<stage>/<run_id>/ (chmod a-w) and commit a symlink instead." >&2
@@ -52,6 +108,7 @@ while IFS= read -r -d '' file; do
     continue
   fi
 
+  # Block oversized non-symlink files
   size_bytes="$(wc -c < "$file" | tr -d '[:space:]')"
   if [ "$size_bytes" -gt "$MAX_BYTES" ]; then
     size_mb=$(( (size_bytes + 1048575) / 1048576 ))

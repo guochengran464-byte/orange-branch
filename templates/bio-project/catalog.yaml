@@ -1,8 +1,9 @@
-schema_version: 1
+schema_version: 2
 project: {{PROJECT_NAME}}
 modality: null           # e.g. scRNA-seq | scATAC-seq | long-read | spatial
 data_store: {{DATA_STORE}}
 
-# Only promoted (active) stage outputs belong under `canonical`.
-# Each stage entry can also list its promoted symlinks under `figures/canonical/`.
+# Only promoted (canonical/) stage outputs belong here.
+# Mainline figures live in `figures/canonical/<stage>__*` as source of truth — do not duplicate long figure lists here.
+# Mark replaced entries as `status: superseded` or move them to `docs/catalog_archive.yaml`.
 canonical: {}

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Initialize a new orange-branch bioinformatics project.
+# Initialize a new orange-branch v2 bioinformatics project.
 # Usage:
 #   ./scripts/init-project.sh <target_dir> [--data-store <external_store_dir>]
 
@@ -53,14 +53,14 @@ else
   STORE_DISPLAY=".data_store"
 fi
 
-# Replace template placeholders portably (python3 fallback to sed)
+# Replace template placeholders portably (python3)
 if command -v python3 >/dev/null 2>&1; then
   python3 - "$TARGET_DIR" "$PROJECT_NAME" "$STORE_DISPLAY" <<'PY'
 import pathlib, sys
 root = pathlib.Path(sys.argv[1])
 name = sys.argv[2]
 store = sys.argv[3]
-for rel in ("catalog.yaml", "STATE.md", "AGENTS.md"):
+for rel in ("catalog.yaml", "STATE.md", "AGENTS.md", "docs/HISTORY.md"):
     p = root / rel
     if p.exists():
         text = p.read_text(encoding="utf-8")
@@ -76,8 +76,9 @@ fi
   git config core.hooksPath .githooks
 )
 
-echo "Initialized orange-branch project at: $TARGET_DIR"
+echo "Initialized orange-branch v2 project at: $TARGET_DIR"
 echo "  - Project name : $PROJECT_NAME"
 echo "  - Data store   : $STORE_DISPLAY (git-ignored, use symlinks in canonical/ & outputs/)"
-echo "  - Git hook     : .githooks/pre-commit enabled"
-echo "Next: cd \"$TARGET_DIR\" && git add . && git commit -m 'init: orange-branch workspace'"
+echo "  - Cold archive : docs/HISTORY.md (roll closed stages & finished jobs here)"
+echo "  - Git hook     : .githooks/pre-commit enabled (bio binaries + symlinks + v2 cold-start budgets)"
+echo "Next: cd \"$TARGET_DIR\" && git add . && git commit -m 'init: orange-branch v2 workspace'"
